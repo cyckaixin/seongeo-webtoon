@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제1화: 각인각색(各人各色) — 6급 성어 어린이 오디오 웹툰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fffaf0;
+      --paper: #ffffff;
+      --ink: #2b2623;
+      --muted: #6e655f;
+      --minsu-bg: #fff7cc;
+      --minsu-border: #f5b700;
+      --minsu-tag: #e69500;
+      --grandpa-bg: #eef7f0;
+      --grandpa-border: #4d9a6a;
+      --grandpa-tag: #2f7d4c;
+      --accent: #ff6b4a;
+      --accent-soft: #fff0eb;
+      --shadow: 0 10px 28px rgba(43, 38, 35, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #fff5e1 0%, #fffaf0 22%, #f7f3eb 100%);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Webtoon Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #f0e6d6;
+    }
+    .progress-bar {
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, #ff6b4a, #f5b700, #4d9a6a);
+      transition: width 0.15s ease-out;
+    }
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .back-list-btn {
+      display: inline-flex;
+      align-items: center;
+      background: #f5efe6;
+      color: var(--ink);
+      text-decoration: none;
+      border: 1.5px solid #d9cbb8;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 0.84rem;
+      flex-shrink: 0;
+    }
+    .back-list-btn:hover { background: #ffe46b; border-color: var(--ink); }
+    .topbar-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 1.05rem;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-title span {
+      color: var(--accent);
+    }
+    .play-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 107, 74, 0.32);
+      transition: transform 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+    .play-all-btn:hover { transform: translateY(-1px); background: #f25735; }
+    .play-all-btn.playing { background: #2f7d4c; box-shadow: 0 4px 12px rgba(47, 125, 76, 0.32); }
+
+    /* Main Webtoon Column */
+    .webtoon-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 14px 64px;
+    }
+
+    /* Episode Cover Banner */
+    .hero {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 6px 6px 0 var(--ink);
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 10px;
+      background: linear-gradient(90deg, #ff6b4a, #f5b700, #4d9a6a, #3b82f6, #a855f7);
+    }
+    .ep-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: clamp(1.9rem, 5vw, 2.5rem);
+      margin: 6px 0 4px;
+      letter-spacing: -0.02em;
+    }
+    .hero .hanja-big {
+      font-size: clamp(1.25rem, 3.5vw, 1.55rem);
+      color: #5d534d;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero .subtitle {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #2f7d4c;
+      margin: 0 0 14px;
+    }
+    .hero .meaning-pill {
+      display: inline-block;
+      background: #fff7cc;
+      border: 2px dashed #f5b700;
+      border-radius: 14px;
+      padding: 8px 18px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .hero.active-cut {
+      box-shadow: 0 0 0 4px #f5b700, 6px 6px 0 var(--ink);
+    }
+    .intro-voice-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef7f0;
+      border: 2px solid #4d9a6a;
+      color: #1f5c37;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 1rem;
+      margin: 0 0 14px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .intro-voice-line:hover { transform: translateY(-1px); }
+    .intro-voice-line.speaking {
+      box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.35);
+      transform: scale(1.03);
+    }
+    .hero-start-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .hero-start-btn:hover { transform: scale(1.03); background: var(--accent); }
+
+    /* Webtoon Cut Card */
+    .cut-card {
+      background: var(--paper);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(43, 38, 35, 0.07);
+      margin-bottom: 10px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .cut-card.active-cut {
+      box-shadow: 0 0 0 3.5px #f5b700, 0 10px 24px rgba(245, 183, 0, 0.22);
+    }
+    .cut-image-wrap {
+      position: relative;
+      width: 100%;
+      background: #f5efe6;
+      line-height: 0;
+    }
+    .cut-num {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 0.85rem;
+      background: rgba(43, 38, 35, 0.82);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      line-height: 1.3;
+      backdrop-filter: blur(4px);
+    }
+    .cut-play-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(43, 38, 35, 0.25);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      line-height: 1.3;
+      backdrop-filter: blur(4px);
+      transition: all 0.15s;
+    }
+    .cut-play-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #fff;
+    }
+    .cut-image-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Dialogue Bubbles */
+    .dialogues {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: #fffdf9;
+    }
+    .bubble-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .bubble-row.grandpa {
+      flex-direction: row-reverse;
+    }
+    .speaker-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      border: 2px solid var(--ink);
+      background: #fff;
+    }
+    .bubble-row.minsu .speaker-avatar { background: #ffe46b; }
+    .bubble-row.grandpa .speaker-avatar { background: #cde8d5; }
+
+    .bubble {
+      position: relative;
+      max-width: 84%;
+      padding: 9px 13px;
+      border-radius: 16px;
+      border: 2px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .bubble:hover { transform: translateY(-1px); }
+    .bubble-row.minsu .bubble {
+      background: var(--minsu-bg);
+      border-color: var(--minsu-border);
+      border-top-left-radius: 4px;
+    }
+    .bubble-row.grandpa .bubble {
+      background: var(--grandpa-bg);
+      border-color: var(--grandpa-border);
+      border-top-right-radius: 4px;
+    }
+    .bubble.speaking {
+      box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.35);
+      transform: scale(1.015);
+    }
+    .bubble-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .speaker-name {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 0.9rem;
+    }
+    .bubble-row.minsu .speaker-name { color: var(--minsu-tag); }
+    .bubble-row.grandpa .speaker-name { color: var(--grandpa-tag); }
+    .line-sound-icon {
+      font-size: 0.82rem;
+      opacity: 0.72;
+      font-weight: 700;
+    }
+    .bubble.speaking .line-sound-icon {
+      opacity: 1;
+      color: var(--accent);
+    }
+    .bubble-text {
+      margin: 0;
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    /* Hanja 4-Character Breakdown Card */
+    .section-card {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 6px 6px 0 var(--ink);
+      margin-bottom: 34px;
+    }
+    .section-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 1.4rem;
+      margin: 0 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hanja-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (min-width: 600px) {
+      .hanja-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .section-head .section-title { margin: 0; }
+    .hanja-all-btn {
+      background: #2f7d4c;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .hanja-all-btn:hover { transform: translateY(-1px); background: #24633c; }
+    .hanja-tile {
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: center;
+      background: #fffdf6;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .hanja-tile:hover { transform: translateY(-2px); }
+    .hanja-tile.speaking {
+      box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.42);
+      transform: scale(1.03);
+    }
+    .hanja-sound-badge {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #5d534d;
+    }
+    .hanja-tile.speaking .hanja-sound-badge { color: var(--accent); }
+    .hanja-tile:nth-child(1) { background: #fff0eb; }
+    .hanja-tile:nth-child(2) { background: #fff8db; }
+    .hanja-tile:nth-child(3) { background: #eaf7ee; }
+    .hanja-tile:nth-child(4) { background: #eef4ff; }
+    .hanja-char {
+      font-size: 2.8rem;
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+    .hanja-reading {
+      display: inline-block;
+      background: var(--ink);
+      color: #fff;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 0.92rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hanja-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: #4a433e;
+      word-break: keep-all;
+    }
+
+    /* Interactive Quiz Card */
+    .quiz-question {
+      font-size: 1.08rem;
+      font-weight: 800;
+      background: #faf5ec;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      word-break: keep-all;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quiz-opt {
+      text-align: left;
+      background: #fff;
+      border: 2.5px solid #d9cbb8;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      word-break: keep-all;
+    }
+    .quiz-opt:hover { border-color: var(--ink); background: #fffaf0; }
+    .quiz-opt.correct {
+      background: #e6f7ec;
+      border-color: #2f7d4c;
+      color: #1d5733;
+    }
+    .quiz-opt.wrong {
+      background: #ffece8;
+      border-color: #e0523c;
+      color: #9e2a19;
+    }
+    .quiz-feedback {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      display: none;
+      font-weight: 600;
+      word-break: keep-all;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok {
+      background: #eef7f0;
+      border: 2px solid #4d9a6a;
+    }
+    .quiz-feedback.retry {
+      background: #fff4e6;
+      border: 2px solid #f5b700;
+    }
+
+    /* Footer */
+    .footer-card {
+      text-align: center;
+      background: #2b2623;
+      color: #fff;
+      border-radius: 22px;
+      padding: 24px 20px;
+    }
+    .footer-card .next-ep {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 1.2rem;
+      color: #ffe46b;
+      margin-bottom: 8px;
+    }
+    .footer-card p {
+      margin: 0 0 16px;
+      font-size: 0.92rem;
+      color: #d6cec7;
+    }
+    .top-btn {
+      background: #fff;
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="back-list-btn" href="../index.html">← 전체 목록</a>
+        <div class="topbar-title">제1화 <span>각인각색(各人各色)</span></div>
+      </div>
+      <button class="play-all-btn" id="playAllBtn" onclick="togglePlayAll()">▶ 전체 자동 읽기</button>
+    </div>
+  </header>
+
+  <main class="webtoon-wrap">
+    <!-- Hero Cover -->
+    <section class="hero" id="heroSection">
+      <div class="ep-badge">6급 한자 성어 01</div>
+      <h1>각인각색</h1>
+      <div class="hanja-big">各 人 各 色</div>
+      <p class="subtitle">“우리 반 친구들은 무지개 크레파스!”</p>
+      <div class="meaning-pill">💡 뜻: 사람마다 각기 다름</div>
+      <div>
+        <button class="intro-voice-line" id="bubble-0" onclick="playSingle(0)" title="클릭해서 인트로 음성 듣기">🔊 “6급 한자 성어 · 각 인 각 색”</button>
+      </div>
+      <div>
+        <button class="hero-start-btn" onclick="startFromBeginning()">🎧 소리 켜고 처음부터 보기</button>
+      </div>
+    </section>
+
+    <!-- Webtoon Panels Container -->
+    <div id="webtoonContainer"></div>
+
+    <!-- Hanja 4-Character Card -->
+    <section class="section-card" id="hanjaSection">
+      <div class="section-head">
+        <h2 class="section-title">📚 할아버지의 한자 4글자 풀이 카드</h2>
+        <button class="hanja-all-btn" onclick="playHanjaAll()">🔊 4글자 모두 듣기</button>
+      </div>
+      <div class="hanja-grid">
+        <div class="hanja-tile" id="hanja-tile-0" onclick="playHanjaOne(0)" title="클릭해서 음성 듣기">
+          <div class="hanja-char">各</div>
+          <div class="hanja-reading">각각 각</div>
+          <p class="hanja-desc">여러 사람이 하나하나 따로따로 나뉜다는 뜻이에요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+        <div class="hanja-tile" id="hanja-tile-1" onclick="playHanjaOne(1)" title="클릭해서 음성 듣기">
+          <div class="hanja-char">人</div>
+          <div class="hanja-reading">사람 인</div>
+          <p class="hanja-desc">두 발로 서서 걸어 다니는 사람의 모습을 본뜬 글자예요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+        <div class="hanja-tile" id="hanja-tile-2" onclick="playHanjaOne(2)" title="클릭해서 음성 듣기">
+          <div class="hanja-char">各</div>
+          <div class="hanja-reading">각각 각</div>
+          <p class="hanja-desc">앞의 ‘각’과 똑같이 ‘저마다, 각각’이라는 뜻이에요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+        <div class="hanja-tile" id="hanja-tile-3" onclick="playHanjaOne(3)" title="클릭해서 음성 듣기">
+          <div class="hanja-char">色</div>
+          <div class="hanja-reading">빛 색</div>
+          <p class="hanja-desc">여러 가지 색깔이나 사람의 모습·개성을 뜻해요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Quiz -->
+    <section class="section-card" id="quizSection">
+      <h2 class="section-title">🎯 마무리 복습 퀴즈</h2>
+      <div class="quiz-question">Q. 다음 중 ‘각인각색(各人各色)’을 가장 잘 사용한 상황은 무엇일까요?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz(this, 1)">1. 반 친구들이 모두 똑같은 하얀색 체육복을 입고 줄을 섰다.</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, 2)">2. 가족들이 여행지를 고르는데 아빠는 산, 엄마는 바다, 동생은 놀이공원을 가자고 했다.</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, 3)">3. 민수와 짝꿍이 약속이나 한 듯 똑같은 실수를 했다.</button>
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-card">
+      <div class="next-ep">✨ 다음 화 예고: 제2화 언행일치(言行一致)</div>
+      <p>말과 행동이 똑같다는 멋진 성어 이야기로 또 만나요!<br />6급 성어 어린이 오디오 웹툰 · 할아버지와 민수의 한자 교실</p>
+      <button class="top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆ 맨 위로 올라가기</button>
+    </footer>
+  </main>
+
+  <script>
+    const CUTS = [
+      {
+        num: 1,
+        img: "images/cut01.jpg",
+        lines: [
+          { speaker: "minsu", name: "민수", text: "할아버지! 오늘 미술 시간에 '내가 제일 좋아하는 것'을 그렸는데 진짜 신기했어요.", audio: "audio/cut01_01_minsu.mp3" },
+          { speaker: "grandpa", name: "할아버지", text: "우리 민수는 뭘 그렸길래 그렇게 눈이 동그래졌나?", audio: "audio/cut01_02_grandpa.mp3" }
+        ]
+      },
+      {
+        num: 2,
+        img: "images/cut02.jpg",
+        lines: [
+          { speaker: "minsu", name: "민수", text: "저는 공룡을 그렸는데, 짝꿍은 축구공, 옆자리 친구는 달콤한 딸기 케이크를 그렸지 뭐예요! 왜 다 똑같은 반인데 좋아하는 게 다 다를까요?", audio: "audio/cut02_01_minsu.mp3" },
+          { speaker: "grandpa", name: "할아버지", text: "사람마다 좋아하는 것도, 생각도 저마다 다르기 때문이지.", audio: "audio/cut02_02_grandpa.mp3" }
+        ]
+      },
+      {
+        num: 3,
+        img: "images/cut03.jpg",
+        lines: [
+          { speaker: "grandpa", name: "할아버지", text: "그럴 때 딱 어울리는 6급 성어가 바로 '각인각색(各人各色)'이란다! 사람마다 각기 다르다는 뜻이지.", audio: "audio/cut03_01_grandpa.mp3" },
+          { speaker: "minsu", name: "민수", text: "각인각색이요? 앞의 '각인'은 무슨 뜻이에요?", audio: "audio/cut03_02_minsu.mp3" }
+        ]
+      },
+      {
+        num: 4,
+        img: "images/cut04.jpg",
+        lines: [
+          { speaker: "grandpa", name: "할아버지", text: "앞의 '각(各)'은 '각각', '인(人)'은 '사람'이라는 뜻이야. 그러니까 '사람마다 각각'이라는 말이지!", audio: "audio/cut04_01_grandpa.mp3" },
+          { speaker: "minsu", name: "민수", text: "사람마다 각자! 그럼 뒤의 '각색'은 색깔과 관련이 있나요?", audio: "audio/cut04_02_minsu.mp3" }
+        ]
+      },
+      {
+        num: 5,
+        img: "images/cut05.jpg",
+        lines: [
+          { speaker: "grandpa", name: "할아버지", text: "정답이야! '색(色)'은 빛이나 색깔을 뜻하는데, 크레파스가 빨강, 파랑, 노랑 제각각 색이 다르듯 사람도 저마다 다른 모습과 개성을 가졌다는 뜻이란다.", audio: "audio/cut05_01_grandpa.mp3" },
+          { speaker: "minsu", name: "민수", text: "각자 다른 색깔이라니 왠지 멋있어요!", audio: "audio/cut05_02_minsu.mp3" }
+        ]
+      },
+      {
+        num: 6,
+        img: "images/cut06.jpg",
+        lines: [
+          { speaker: "minsu", name: "민수", text: "그럼 우리 반 친구들이 급식 먹을 때 좋아하는 반찬이 다 다른 것도 각인각색이네요!", audio: "audio/cut06_01_minsu.mp3" },
+          { speaker: "grandpa", name: "할아버지", text: "그렇지! 성격도 취향도 모두 각인각색이라서 세상이 더 재미있는 법이야.", audio: "audio/cut06_02_grandpa.mp3" }
+        ]
+      },
+      {
+        num: 7,
+        img: "images/cut07.jpg",
+        lines: [
+          { speaker: "grandpa", name: "할아버지", text: "우리 민수 정말 똑똑하구나! 친구가 나와 달라도 틀린 게 아니라 '각인각색'이구나 하고 존중해 주면 좋겠지?", audio: "audio/cut07_01_grandpa.mp3" },
+          { speaker: "minsu", name: "민수", text: "네! 내일은 친구 그림도 멋지다고 칭찬해 줄래요!", audio: "audio/cut07_02_minsu.mp3" }
+        ]
+      },
+      {
+        num: 8,
+        img: "images/cut08.jpg",
+        lines: [
+          { speaker: "minsu", name: "민수", text: "오늘 배운 각인각색, 절대 안 까먹을 거예요! 다음엔 또 어떤 재미있는 성어를 배울까요?", audio: "audio/cut08_01_minsu.mp3" },
+          { speaker: "grandpa", name: "할아버지", text: "다음 시간에는 말과 행동이 똑같다는 멋진 성어를 들려줄게. 모두 안녕!", audio: "audio/cut08_02_grandpa.mp3" }
+        ]
+      }
+    ];
+
+    // Flatten playlist for continuous playback (index 0 = intro title voice)
+    const PLAYLIST = [
+      { cutNum: 0, playIndex: 0, audio: "audio/intro.mp3" }
+    ];
+    const container = document.getElementById("webtoonContainer");
+
+    CUTS.forEach((cut, cutIdx) => {
+      const card = document.createElement("article");
+      card.className = "cut-card";
+      card.id = `cut-${cut.num}`;
+
+      let bubblesHtml = "";
+      cut.lines.forEach((line, lineIdx) => {
+        const playIndex = PLAYLIST.length;
+        PLAYLIST.push({ cutNum: cut.num, playIndex, audio: line.audio });
+        const avatar = line.speaker === "minsu" ? "👦" : "👴";
+        bubblesHtml += `
+          <div class="bubble-row ${line.speaker}">
+            <div class="speaker-avatar" aria-hidden="true">${avatar}</div>
+            <div class="bubble" id="bubble-${playIndex}" onclick="playSingle(${playIndex})" title="클릭해서 음성 듣기">
+              <div class="bubble-top">
+                <span class="speaker-name">${line.name}</span>
+                <span class="line-sound-icon">🔊 듣기</span>
+              </div>
+              <p class="bubble-text">${line.text}</p>
+            </div>
+          </div>
+        `;
+      });
+
+      card.innerHTML = `
+        <div class="cut-image-wrap">
+          <span class="cut-num">${cut.num}컷</span>
+          <button class="cut-play-btn" onclick="playCut(${cut.num})">🔊 이 컷 듣기</button>
+          <img src="${cut.img}" alt="제1화 각인각색 ${cut.num}컷" loading="lazy" />
+        </div>
+        <div class="dialogues">${bubblesHtml}</div>
+      `;
+      container.appendChild(card);
+    });
+
+    // Append Hanja 4-Character Card voices to playlist
+    const HANJA_START_INDEX = PLAYLIST.length;
+    ["audio/hanja_01.mp3", "audio/hanja_02.mp3", "audio/hanja_03.mp3", "audio/hanja_04.mp3"].forEach((src, i) => {
+      PLAYLIST.push({
+        cutNum: 99,
+        playIndex: PLAYLIST.length,
+        audio: src,
+        domId: `hanja-tile-${i}`,
+        sectionId: "hanjaSection"
+      });
+    });
+
+    // Audio Engine
+    const player = new Audio();
+    let isPlayingAll = false;
+    let queueEndIndex = -1;
+    let currentIndex = -1;
+
+    function clearHighlights() {
+      document.querySelectorAll(".speaking").forEach(el => el.classList.remove("speaking"));
+      document.querySelectorAll(".active-cut").forEach(el => el.classList.remove("active-cut"));
+    }
+
+    function updatePlayAllBtn() {
+      const btn = document.getElementById("playAllBtn");
+      if (isPlayingAll) {
+        btn.textContent = "⏹ 읽기 멈춤";
+        btn.classList.add("playing");
+      } else {
+        btn.textContent = "▶ 전체 자동 읽기";
+        btn.classList.remove("playing");
+      }
+    }
+
+    function playAt(index, autoScroll = true) {
+      if (index < 0 || index >= PLAYLIST.length) {
+        stopPlayback();
+        return;
+      }
+      currentIndex = index;
+      const item = PLAYLIST[index];
+      clearHighlights();
+
+      const bubble = document.getElementById(item.domId || `bubble-${index}`);
+      const cutCard = item.sectionId
+        ? document.getElementById(item.sectionId)
+        : (item.cutNum === 0
+          ? document.getElementById("heroSection")
+          : document.getElementById(`cut-${item.cutNum}`));
+      if (bubble) bubble.classList.add("speaking");
+      if (cutCard) {
+        cutCard.classList.add("active-cut");
+        if (autoScroll) {
+          cutCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+
+      player.src = item.audio + "?v=4";
+      player.play().catch(() => {});
+
+      // Preload next line for instant zero-lag conversational flow
+      if (index + 1 < PLAYLIST.length) {
+        const pre = new Audio();
+        pre.preload = "auto";
+        pre.src = PLAYLIST[index + 1].audio + "?v=4";
+      }
+    }
+
+    function stopPlayback() {
+      player.pause();
+      player.currentTime = 0;
+      isPlayingAll = false;
+      queueEndIndex = -1;
+      currentIndex = -1;
+      clearHighlights();
+      updatePlayAllBtn();
+    }
+
+    function playSingle(index) {
+      isPlayingAll = false;
+      queueEndIndex = index;
+      updatePlayAllBtn();
+      playAt(index, false);
+    }
+
+    function playCut(cutNum) {
+      const indices = PLAYLIST.filter(p => p.cutNum === cutNum).map(p => p.playIndex);
+      if (!indices.length) return;
+      isPlayingAll = false;
+      queueEndIndex = indices[indices.length - 1];
+      updatePlayAllBtn();
+      playAt(indices[0], true);
+    }
+
+    function playHanjaOne(i) {
+      const idx = HANJA_START_INDEX + i;
+      isPlayingAll = false;
+      queueEndIndex = idx;
+      updatePlayAllBtn();
+      playAt(idx, false);
+    }
+
+    function playHanjaAll() {
+      isPlayingAll = false;
+      queueEndIndex = HANJA_START_INDEX + 3;
+      updatePlayAllBtn();
+      playAt(HANJA_START_INDEX, true);
+    }
+
+    function togglePlayAll() {
+      if (isPlayingAll) {
+        stopPlayback();
+        return;
+      }
+      isPlayingAll = true;
+      queueEndIndex = PLAYLIST.length - 1;
+      updatePlayAllBtn();
+      playAt(0, true);
+    }
+
+    function startFromBeginning() {
+      isPlayingAll = true;
+      queueEndIndex = PLAYLIST.length - 1;
+      updatePlayAllBtn();
+      playAt(0, true);
+    }
+
+    player.addEventListener("ended", () => {
+      if (currentIndex >= 0 && currentIndex < queueEndIndex) {
+        const curCut = PLAYLIST[currentIndex].cutNum;
+        const nextCut = PLAYLIST[currentIndex + 1].cutNum;
+        const delayMs = curCut === nextCut ? 120 : 240;
+        setTimeout(() => playAt(currentIndex + 1, curCut !== nextCut), delayMs);
+      } else {
+        stopPlayback();
+      }
+    });
+
+    // Quiz Logic
+    function checkQuiz(btn, choice) {
+      document.querySelectorAll(".quiz-opt").forEach(b => b.classList.remove("correct", "wrong"));
+      const fb = document.getElementById("quizFeedback");
+      fb.classList.add("show");
+      if (choice === 2) {
+        btn.classList.add("correct");
+        fb.className = "quiz-feedback show ok";
+        fb.innerHTML = '🎉 <strong>정답이에요!</strong><br />👴 할아버지: “우리 가족이 가고 싶은 곳이 저마다 다른 것처럼 사람마다 생각이나 취향이 각기 다를 때 ‘각인각색’이라고 한단다. 오늘도 참 잘 맞혔구나!”';
+        stopPlayback();
+        player.src = "audio/quiz_explain.mp3?v=2";
+        player.play().catch(() => {});
+      } else {
+        btn.classList.add("wrong");
+        fb.className = "quiz-feedback show retry";
+        fb.innerHTML = '🤔 아쉬워요! 다시 한 번 골라볼까요?<br />💡 힌트: 사람마다 생각이나 취향이 <strong>서로 다르게</strong> 나타나는 상황을 찾아보세요!';
+      }
+    }
+
+    // Scroll Progress Bar
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById("progressBar").style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    });
+  </script>
+</body>
+</html>
