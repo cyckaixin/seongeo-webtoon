@@ -611,12 +611,12 @@
         sec.classList.add("active-cut");
         if (autoScroll) sec.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      player.src = item.audio;
+      player.src = item.audio + "?v=edge_warm_v3";
       player.play().catch(() => {});
       if (index + 1 < PLAYLIST.length) {
         const pre = new Audio();
         pre.preload = "auto";
-        pre.src = PLAYLIST[index + 1].audio;
+        pre.src = PLAYLIST[index + 1].audio + "?v=edge_warm_v3";
       }
     }
     function stopPlayback() {
@@ -638,7 +638,7 @@
       if (currentIndex >= 0 && currentIndex < queueEndIndex) {
         const curCut = PLAYLIST[currentIndex].cutNum;
         const nextCut = PLAYLIST[currentIndex + 1].cutNum;
-        setTimeout(() => playAt(currentIndex + 1, curCut !== nextCut), curCut === nextCut ? 120 : 240);
+        setTimeout(() => playAt(currentIndex + 1, curCut !== nextCut), curCut === nextCut ? 450 : 650);
       } else {
         stopPlayback();
       }
@@ -653,7 +653,7 @@
         fb.className = "quiz-feedback show ok";
         fb.innerHTML = '🎉 <strong>정답이에요!</strong><br />👴 할아버지: “말하지 않아도 서로의 마음을 딱 알아차린 모습이 바로 이심전심이란다. 오늘도 참 잘 맞혔구나!”';
         stopPlayback();
-        player.src = "audio/quiz_explain.mp3";
+        player.src = "audio/quiz_explain.mp3?v=edge_warm_v3";
         player.play().catch(() => {});
       } else {
         btn.classList.add("wrong");
