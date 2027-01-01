@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제2화: 언행일치(言行一致) — 6급 한자 성어 오디오 웹툰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fffaf0; --paper: #ffffff; --ink: #2b2623; --muted: #6e655f;
+      --minsu-bg: #fff7cc; --minsu-border: #f5b700; --minsu-tag: #e69500;
+      --grandpa-bg: #eef7f0; --grandpa-border: #4d9a6a; --grandpa-tag: #2f7d4c;
+      --accent: #ff6b4a; --accent-soft: #fff0eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #fff5e1 0%, #fffaf0 22%, #f7f3eb 100%);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      line-height: 1.65;
+    }
+    .topbar { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.94); backdrop-filter: blur(10px); border-bottom: 2px solid #f0e6d6; }
+    .progress-bar { height: 4px; width: 0%; background: linear-gradient(90deg, #ff6b4a, #f5b700, #4d9a6a); transition: width 0.15s ease-out; }
+    .topbar-inner { max-width: 720px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .topbar-title { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-title span { color: var(--accent); }
+    .play-all-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 8px 16px; font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 0.95rem; cursor: pointer; box-shadow: 0 4px 12px rgba(255,107,74,0.32); flex-shrink: 0; }
+    .play-all-btn.playing { background: #2f7d4c; }
+    .webtoon-wrap { max-width: 720px; margin: 0 auto; padding: 18px 14px 64px; }
+    .hero { background: var(--paper); border: 3px solid var(--ink); border-radius: 24px; padding: 26px 20px; text-align: center; box-shadow: 6px 6px 0 var(--ink); margin-bottom: 20px; position: relative; overflow: hidden; }
+    .hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 10px; background: linear-gradient(90deg, #ff6b4a, #f5b700, #4d9a6a, #3b82f6, #a855f7); }
+    .hero.active-cut { box-shadow: 0 0 0 4px #f5b700, 6px 6px 0 var(--ink); }
+    .ep-badge { display: inline-block; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 0.9rem; padding: 5px 14px; border-radius: 999px; margin-bottom: 10px; }
+    .hero h1 { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: clamp(1.9rem, 5vw, 2.5rem); margin: 6px 0 4px; }
+    .hero .hanja-big { font-size: clamp(1.25rem, 3.5vw, 1.55rem); color: #5d534d; font-weight: 700; margin-bottom: 10px; }
+    .hero .subtitle { font-size: 1.08rem; font-weight: 700; color: #2f7d4c; margin: 0 0 12px; }
+    .hero .meaning-pill { display: inline-block; background: #fff7cc; border: 2px dashed #f5b700; border-radius: 14px; padding: 8px 18px; font-size: 0.96rem; font-weight: 600; margin-bottom: 14px; }
+    .intro-voice-line { display: inline-flex; align-items: center; gap: 6px; background: #eef7f0; border: 2px solid #4d9a6a; color: #1f5c37; border-radius: 999px; padding: 6px 16px; font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1rem; margin: 0 0 14px; cursor: pointer; }
+    .intro-voice-line.speaking { box-shadow: 0 0 0 4px rgba(255,107,74,0.35); transform: scale(1.03); }
+    .hero-start-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; border: none; border-radius: 999px; padding: 12px 26px; font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.08rem; cursor: pointer; }
+    .cut-card { background: var(--paper); border: 2.5px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 0 6px 18px rgba(43,38,35,0.07); margin-bottom: 10px; }
+    .cut-card.active-cut { box-shadow: 0 0 0 3.5px #f5b700, 0 10px 24px rgba(245,183,0,0.22); }
+    .cut-image-wrap { position: relative; width: 100%; background: #f5efe6; line-height: 0; }
+    .cut-num { position: absolute; top: 10px; left: 10px; z-index: 2; font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 0.85rem; background: rgba(43,38,35,0.82); color: #fff; padding: 3px 10px; border-radius: 999px; line-height: 1.3; }
+    .cut-play-btn { position: absolute; top: 10px; right: 10px; z-index: 2; background: rgba(255,255,255,0.9); border: 1.5px solid rgba(43,38,35,0.25); border-radius: 999px; padding: 4px 11px; font-size: 0.8rem; font-weight: 700; color: var(--ink); cursor: pointer; line-height: 1.3; }
+    .cut-image-wrap img { width: 100%; height: auto; display: block; }
+    .dialogues { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 7px; background: #fffdf9; }
+    .bubble-row { display: flex; align-items: flex-start; gap: 8px; }
+    .bubble-row.grandpa { flex-direction: row-reverse; }
+    .speaker-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; border: 2px solid var(--ink); background: #fff; }
+    .bubble-row.minsu .speaker-avatar { background: #ffe46b; }
+    .bubble-row.grandpa .speaker-avatar { background: #cde8d5; }
+    .bubble { position: relative; max-width: 84%; padding: 9px 13px; border-radius: 16px; border: 2px solid var(--ink); cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+    .bubble-row.minsu .bubble { background: var(--minsu-bg); border-color: var(--minsu-border); border-top-left-radius: 4px; }
+    .bubble-row.grandpa .bubble { background: var(--grandpa-bg); border-color: var(--grandpa-border); border-top-right-radius: 4px; }
+    .bubble.speaking { box-shadow: 0 0 0 4px rgba(255,107,74,0.35); transform: scale(1.015); }
+    .bubble-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 3px; }
+    .speaker-name { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 0.9rem; }
+    .bubble-row.minsu .speaker-name { color: var(--minsu-tag); }
+    .bubble-row.grandpa .speaker-name { color: var(--grandpa-tag); }
+    .line-sound-icon { font-size: 0.8rem; opacity: 0.72; font-weight: 700; }
+    .bubble.speaking .line-sound-icon { opacity: 1; color: var(--accent); }
+    .bubble-text { margin: 0; font-size: 1.02rem; font-weight: 600; word-break: keep-all; }
+    .section-card { background: var(--paper); border: 3px solid var(--ink); border-radius: 24px; padding: 22px 18px; box-shadow: 6px 6px 0 var(--ink); margin: 22px 0; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .section-title { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.35rem; margin: 0; }
+    .hanja-all-btn { background: #2f7d4c; color: #fff; border: none; border-radius: 999px; padding: 6px 14px; font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 0.9rem; cursor: pointer; }
+    .hanja-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 600px) { .hanja-grid { grid-template-columns: repeat(4, 1fr); } }
+    .hanja-tile { border: 2.5px solid var(--ink); border-radius: 18px; padding: 14px 10px; text-align: center; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+    .hanja-tile:nth-child(1) { background: #fff0eb; }
+    .hanja-tile:nth-child(2) { background: #fff8db; }
+    .hanja-tile:nth-child(3) { background: #eaf7ee; }
+    .hanja-tile:nth-child(4) { background: #eef4ff; }
+    .hanja-tile.speaking { box-shadow: 0 0 0 4px rgba(255,107,74,0.42); transform: scale(1.03); }
+    .hanja-char { font-size: 2.6rem; font-weight: 900; line-height: 1.15; margin-bottom: 6px; }
+    .hanja-reading { display: inline-block; background: var(--ink); color: #fff; font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 0.9rem; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .hanja-desc { margin: 0; font-size: 0.85rem; color: #4a433e; word-break: keep-all; }
+    .hanja-sound-badge { display: block; margin-top: 8px; font-size: 0.78rem; font-weight: 700; color: #5d534d; }
+    .quiz-question { font-size: 1.06rem; font-weight: 800; background: #faf5ec; padding: 14px 16px; border-radius: 14px; margin: 14px 0; word-break: keep-all; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-opt { text-align: left; background: #fff; border: 2.5px solid #d9cbb8; border-radius: 14px; padding: 12px 16px; font-size: 0.97rem; font-weight: 600; color: var(--ink); cursor: pointer; font-family: inherit; word-break: keep-all; }
+    .quiz-opt.correct { background: #e6f7ec; border-color: #2f7d4c; color: #1d5733; }
+    .quiz-opt.wrong { background: #ffece8; border-color: #e0523c; color: #9e2a19; }
+    .quiz-feedback { margin-top: 14px; padding: 14px; border-radius: 16px; display: none; font-weight: 600; word-break: keep-all; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: #eef7f0; border: 2px solid #4d9a6a; }
+    .quiz-feedback.retry { background: #fff4e6; border: 2px solid #f5b700; }
+    .footer-card { text-align: center; background: #2b2623; color: #fff; border-radius: 22px; padding: 24px 20px; }
+    .footer-card .next-ep { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.2rem; color: #ffe46b; margin-bottom: 8px; }
+    .footer-card p { margin: 0 0 16px; font-size: 0.92rem; color: #d6cec7; }
+    .top-btn { background: #fff; color: var(--ink); border: none; border-radius: 999px; padding: 9px 20px; font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 0.95rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="topbar-inner">
+      <div class="topbar-title">제2화 <span>언행일치(言行一致)</span></div>
+      <button class="play-all-btn" id="playAllBtn" onclick="togglePlayAll()">▶ 전체 자동 읽기</button>
+    </div>
+  </header>
+  <main class="webtoon-wrap">
+    <section class="hero" id="heroSection">
+      <div class="ep-badge">6급 한자 성어 02</div>
+      <h1>언행일치</h1>
+      <div class="hanja-big">言 行 一 致</div>
+      <p class="subtitle">“약속을 지키는 멋진 친구가 될래요!”</p>
+      <div class="meaning-pill">💡 뜻: 말과 행동이 서로 같음</div>
+      <div><button class="intro-voice-line" id="bubble-0" onclick="playSingle(0)">🔊 “6급 한자 성어 · 언 행 일 치”</button></div>
+      <div><button class="hero-start-btn" onclick="startFromBeginning()">🎧 소리 켜고 처음부터 보기</button></div>
+    </section>
+    <div id="webtoonContainer"></div>
+    <section class="section-card" id="hanjaSection">
+      <div class="section-head">
+        <h2 class="section-title">📚 할아버지의 한자 4글자 풀이 카드</h2>
+        <button class="hanja-all-btn" onclick="playHanjaAll()">🔊 4글자 모두 듣기</button>
+      </div>
+      <div class="hanja-grid">
+        <div class="hanja-tile" id="hanja-tile-0" onclick="playHanjaOne(0)" title="클릭해서 음성 듣기">
+          <div class="hanja-char">言</div>
+          <div class="hanja-reading">말씀 언</div>
+          <p class="hanja-desc">입으로 하는 말이나 약속, 이야기를 뜻하는 글자예요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+        <div class="hanja-tile" id="hanja-tile-1" onclick="playHanjaOne(1)" title="클릭해서 음성 듣기">
+          <div class="hanja-char">行</div>
+          <div class="hanja-reading">다닐 행</div>
+          <p class="hanja-desc">길 위를 걸어가듯 몸으로 직접 실천하는 행동을 뜻해요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+        <div class="hanja-tile" id="hanja-tile-2" onclick="playHanjaOne(2)" title="클릭해서 음성 듣기">
+          <div class="hanja-char">一</div>
+          <div class="hanja-reading">한 일</div>
+          <p class="hanja-desc">숫자 하나, 서로 어긋나지 않고 똑같이 하나가 된다는 뜻이에요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+        <div class="hanja-tile" id="hanja-tile-3" onclick="playHanjaOne(3)" title="클릭해서 음성 듣기">
+          <div class="hanja-char">致</div>
+          <div class="hanja-reading">이를 치</div>
+          <p class="hanja-desc">마음이 향한 목표에 딱 맞게 다다른다는 뜻이에요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+      </div>
+    </section>
+    <section class="section-card" id="quizSection">
+      <h2 class="section-title">🎯 마무리 복습 퀴즈</h2>
+      <div class="quiz-question">Q. 다음 중 '언행일치(言行一致)'를 가장 잘 실천한 어린이는 누구일까요?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz(this, 1)">1. 매일 일기를 쓰겠다고 큰소리쳐 놓고 한 번도 안 쓴 철수</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, 2)">2. 친구에게 빌린 책을 내일 돌려주겠다고 약속하고 다음 날 꼭 돌려준 민수</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, 3)">3. 앞에서는 돕겠다고 말해 놓고 뒤에서는 몰래 도망간 영희</button>
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </section>
+    <footer class="footer-card">
+      <div class="next-ep">✨ 다음 화 예고: 제3화 동고동락(同苦同樂)</div>
+      <p>괴로움과 즐거움을 함께 나누는 따뜻한 우정 이야기로 또 만나요!<br />6급 한자 성어 오디오 웹툰 · 할아버지와 민수의 한자 교실</p>
+      <button class="top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆ 맨 위로 올라가기</button>
+    </footer>
+  </main>
+  <script>
+    const CUTS = [
+  {
+    "num": 1,
+    "img": "images/cut01.jpg",
+    "lines": [
+      {
+        "speaker": "minsu",
+        "name": "민수",
+        "text": "할아버지, 오늘 학교에서 친한 친구 때문에 조금 속상했어요.",
+        "audio": "audio/cut01_01_minsu.mp3"
+      },
+      {
+        "speaker": "grandpa",
+        "name": "할아버지",
+        "text": "우리 민수 얼굴이 시무룩하구나. 무슨 일이 있었는지 이야기해 볼래?",
+        "audio": "audio/cut01_02_grandpa.mp3"
+      }
+    ]
+  },
+  {
+    "num": 2,
+    "img": "images/cut02.jpg",
+    "lines": [
+      {
+        "speaker": "minsu",
+        "name": "민수",
+        "text": "분명히 방과 후에 같이 숙제하자고 약속해 놓고, 끝나자마자 바로 게임하러 가 버렸어요. 왜 말이랑 행동이 다를까요?",
+        "audio": "audio/cut02_01_minsu.mp3"
+      },
+      {
+        "speaker": "grandpa",
+        "name": "할아버지",
+        "text": "약속을 안 지켜서 많이 서운했겠구나. 말만 하고 행동으로 옮기지 않으면 믿음이 깨지기 쉽지.",
+        "audio": "audio/cut02_02_grandpa.mp3"
+      }
+    ]
+  },
+  {
+    "num": 3,
+    "img": "images/cut03.jpg",
+    "lines": [
+      {
+        "speaker": "grandpa",
+        "name": "할아버지",
+        "text": "반대로 말과 행동이 서로 꼭 같을 때 쓰는 6급 성어가 바로 '언행일치(言行一致)'란다!",
+        "audio": "audio/cut03_01_grandpa.mp3"
+      },
+      {
+        "speaker": "minsu",
+        "name": "민수",
+        "text": "언행일치요? 이름이 딱딱한 것 같은데 어떤 한자들이 모인 거예요?",
+        "audio": "audio/cut03_02_minsu.mp3"
+      }
+    ]
+  },
+  {
+    "num": 4,
+    "img": "images/cut04.jpg",
+    "lines": [
+      {
+        "speaker": "grandpa",
+        "name": "할아버지",
+        "text": "앞의 '언(言)'은 우리가 입으로 하는 말, '행(行)'은 직접 몸으로 움직이는 행동을 뜻한단다.",
+        "audio": "audio/cut04_01_grandpa.mp3"
+      },
+      {
+        "speaker": "minsu",
+        "name": "민수",
+        "text": "말과 행동이 합쳐져서 언행이군요! 그럼 뒤의 '일치'는 무슨 뜻이에요?",
+        "audio": "audio/cut04_02_minsu.mp3"
+      }
+    ]
+  },
+  {
+    "num": 5,
+    "img": "images/cut05.jpg",
+    "lines": [
+      {
+        "speaker": "grandpa",
+        "name": "할아버지",
+        "text": "'일(一)'은 하나, '치(致)'는 딱 맞게 다다른다는 뜻이야. 톱니바퀴가 딱 맞물리듯 말과 행동이 하나로 똑같다는 거지!",
+        "audio": "audio/cut05_01_grandpa.mp3"
+      },
+      {
+        "speaker": "minsu",
+        "name": "민수",
+        "text": "톱니바퀴처럼 딱 맞아떨어진다고 생각하니까 바로 이해가 돼요!",
+        "audio": "audio/cut05_02_minsu.mp3"
+      }
+    ]
+  },
+  {
+    "num": 6,
+    "img": "images/cut06.jpg",
+    "lines": [
+      {
+        "speaker": "minsu",
+        "name": "민수",
+        "text": "그럼 저도 엄마한테 매일 방을 정리하겠다고 말했으면, 미루지 않고 바로 치우는 게 언행일치네요!",
+        "audio": "audio/cut06_01_minsu.mp3"
+      },
+      {
+        "speaker": "grandpa",
+        "name": "할아버지",
+        "text": "정말 정확한 예시구나! 작은 약속이라도 말한 대로 실천하는 모습이 바로 언행일치란다.",
+        "audio": "audio/cut06_02_grandpa.mp3"
+      }
+    ]
+  },
+  {
+    "num": 7,
+    "img": "images/cut07.jpg",
+    "lines": [
+      {
+        "speaker": "grandpa",
+        "name": "할아버지",
+        "text": "말과 행동이 같은 사람은 친구들에게도, 어른들에게도 늘 믿음을 주는 멋진 사람이 된단다.",
+        "audio": "audio/cut07_01_grandpa.mp3"
+      },
+      {
+        "speaker": "minsu",
+        "name": "민수",
+        "text": "저도 이제부터 약속은 꼭 지키는 언행일치 대장이 될래요!",
+        "audio": "audio/cut07_02_minsu.mp3"
+      }
+    ]
+  },
+  {
+    "num": 8,
+    "img": "images/cut08.jpg",
+    "lines": [
+      {
+        "speaker": "minsu",
+        "name": "민수",
+        "text": "오늘 배운 언행일치, 지금 바로 장난감 정리부터 실천해 볼게요! 여러분도 함께해요!",
+        "audio": "audio/cut08_01_minsu.mp3"
+      },
+      {
+        "speaker": "grandpa",
+        "name": "할아버지",
+        "text": "다음 시간에는 괴로움과 즐거움을 함께 나눈다는 멋진 성어로 만나자. 모두 안녕!",
+        "audio": "audio/cut08_02_grandpa.mp3"
+      }
+    ]
+  }
+];
+    const PLAYLIST = [{ cutNum: 0, playIndex: 0, audio: "audio/intro.mp3" }];
+    const container = document.getElementById("webtoonContainer");
+    CUTS.forEach((cut) => {
+      const card = document.createElement("article");
+      card.className = "cut-card";
+      card.id = `cut-${cut.num}`;
+      let bubblesHtml = "";
+      cut.lines.forEach((line) => {
+        const playIndex = PLAYLIST.length;
+        PLAYLIST.push({ cutNum: cut.num, playIndex, audio: line.audio });
+        const avatar = line.speaker === "minsu" ? "👦" : "👴";
+        bubblesHtml += `
+          <div class="bubble-row ${line.speaker}">
+            <div class="speaker-avatar">${avatar}</div>
+            <div class="bubble" id="bubble-${playIndex}" onclick="playSingle(${playIndex})">
+              <div class="bubble-top"><span class="speaker-name">${line.name}</span><span class="line-sound-icon">🔊 듣기</span></div>
+              <p class="bubble-text">${line.text}</p>
+            </div>
+          </div>`;
+      });
+      card.innerHTML = `
+        <div class="cut-image-wrap">
+          <span class="cut-num">${cut.num}컷</span>
+          <button class="cut-play-btn" onclick="playCut(${cut.num})">🔊 이 컷 듣기</button>
+          <img src="${cut.img}" alt="${cut.num}컷" loading="lazy" />
+        </div>
+        <div class="dialogues">${bubblesHtml}</div>`;
+      container.appendChild(card);
+    });
+    const HANJA_START_INDEX = PLAYLIST.length;
+    ["audio/hanja_01.mp3","audio/hanja_02.mp3","audio/hanja_03.mp3","audio/hanja_04.mp3"].forEach((src, i) => {
+      PLAYLIST.push({ cutNum: 99, playIndex: PLAYLIST.length, audio: src, domId: `hanja-tile-${i}`, sectionId: "hanjaSection" });
+    });
+    const player = new Audio();
+    let isPlayingAll = false, queueEndIndex = -1, currentIndex = -1;
+    function clearHighlights() {
+      document.querySelectorAll(".speaking").forEach(el => el.classList.remove("speaking"));
+      document.querySelectorAll(".active-cut").forEach(el => el.classList.remove("active-cut"));
+    }
+    function updatePlayAllBtn() {
+      const btn = document.getElementById("playAllBtn");
+      btn.textContent = isPlayingAll ? "⏹ 읽기 멈춤" : "▶ 전체 자동 읽기";
+      btn.classList.toggle("playing", isPlayingAll);
+    }
+    function playAt(index, autoScroll = true) {
+      if (index < 0 || index >= PLAYLIST.length) { stopPlayback(); return; }
+      currentIndex = index;
+      const item = PLAYLIST[index];
+      clearHighlights();
+      const bubble = document.getElementById(item.domId || `bubble-${index}`);
+      const cutCard = item.sectionId ? document.getElementById(item.sectionId) : (item.cutNum === 0 ? document.getElementById("heroSection") : document.getElementById(`cut-${item.cutNum}`));
+      if (bubble) bubble.classList.add("speaking");
+      if (cutCard) { cutCard.classList.add("active-cut"); if (autoScroll) cutCard.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      player.src = item.audio;
+      player.play().catch(() => {});
+      if (index + 1 < PLAYLIST.length) { const pre = new Audio(); pre.preload = "auto"; pre.src = PLAYLIST[index + 1].audio; }
+    }
+    function stopPlayback() { player.pause(); player.currentTime = 0; isPlayingAll = false; queueEndIndex = -1; currentIndex = -1; clearHighlights(); updatePlayAllBtn(); }
+    function playSingle(i) { isPlayingAll = false; queueEndIndex = i; updatePlayAllBtn(); playAt(i, false); }
+    function playCut(n) { const ids = PLAYLIST.filter(p => p.cutNum === n).map(p => p.playIndex); if (!ids.length) return; isPlayingAll = false; queueEndIndex = ids[ids.length-1]; updatePlayAllBtn(); playAt(ids[0], true); }
+    function playHanjaOne(i) { isPlayingAll = false; queueEndIndex = HANJA_START_INDEX + i; updatePlayAllBtn(); playAt(HANJA_START_INDEX + i, false); }
+    function playHanjaAll() { isPlayingAll = false; queueEndIndex = HANJA_START_INDEX + 3; updatePlayAllBtn(); playAt(HANJA_START_INDEX, true); }
+    function togglePlayAll() { if (isPlayingAll) { stopPlayback(); return; } isPlayingAll = true; queueEndIndex = PLAYLIST.length - 1; updatePlayAllBtn(); playAt(0, true); }
+    function startFromBeginning() { isPlayingAll = true; queueEndIndex = PLAYLIST.length - 1; updatePlayAllBtn(); playAt(0, true); }
+    player.addEventListener("ended", () => {
+      if (currentIndex >= 0 && currentIndex < queueEndIndex) {
+        const curCut = PLAYLIST[currentIndex].cutNum, nextCut = PLAYLIST[currentIndex + 1].cutNum;
+        setTimeout(() => playAt(currentIndex + 1, curCut !== nextCut), curCut === nextCut ? 120 : 240);
+      } else { stopPlayback(); }
+    });
+    function checkQuiz(btn, choice) {
+      document.querySelectorAll(".quiz-opt").forEach(b => b.classList.remove("correct", "wrong"));
+      const fb = document.getElementById("quizFeedback");
+      fb.classList.add("show");
+      if (choice === 2) {
+        btn.classList.add("correct");
+        fb.className = "quiz-feedback show ok";
+        fb.innerHTML = '🎉 <strong>정답이에요!</strong><br />👴 할아버지: “' + "내일 책을 돌려주겠다고 말한 약속을 실제 행동으로 지킨 민수가 바로 언행일치를 실천한 것이란다. 오늘도 참 잘 맞혔구나!" + '”';
+        stopPlayback();
+        player.src = "audio/quiz_explain.mp3";
+        player.play().catch(() => {});
+      } else {
+        btn.classList.add("wrong");
+        fb.className = "quiz-feedback show retry";
+        fb.innerHTML = '🤔 아쉬워요! 다시 한 번 골라볼까요?<br />💡 힌트: ' + "말로 약속한 내용을 실제 행동으로 똑같이 지킨 친구를 찾아보세요!";
+      }
+    }
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      document.getElementById("progressBar").style.width = `${Math.min(100, Math.max(0, (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100))}%`;
+    });
+  </script>
+</body>
+</html>
