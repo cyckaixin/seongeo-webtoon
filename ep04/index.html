@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제4화: 이심전심(以心傳心) — 만화책 페이지 오디오 웹툰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #efede8;
+      --paper: #ffffff;
+      --ink: #1e1d1b;
+      --accent: #ff6b4a;
+      --green: #2f7d4c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      line-height: 1.5;
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid #dcd7ce;
+    }
+    .progress-bar {
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, #ff6b4a, #f5b700, #2f7d4c);
+      transition: width 0.15s ease-out;
+    }
+    .topbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 1.05rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-title span { color: var(--accent); }
+    .play-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 0.92rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .play-all-btn:hover { background: var(--accent); }
+    .play-all-btn.playing { background: var(--green); }
+
+    /* Container */
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 12px 60px;
+    }
+
+    /* Compact Comic Header Bar */
+    .intro-strip {
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 4px 4px 0 rgba(30, 29, 27, 0.14);
+    }
+    .intro-strip.active-cut {
+      box-shadow: 0 0 0 3.5px #f5b700, 4px 4px 0 rgba(30, 29, 27, 0.14);
+    }
+    .intro-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ep-badge {
+      background: var(--ink);
+      color: #fff;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.85rem;
+      padding: 4px 11px;
+      border-radius: 4px;
+    }
+    .intro-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 1.25rem;
+      margin: 0;
+    }
+    .intro-meaning { font-size: 0.88rem; color: #5a554f; font-weight: 600; }
+    .intro-voice-btn {
+      background: #eef7f0;
+      border: 2px solid #2f7d4c;
+      color: #1f5c37;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .intro-voice-btn.speaking {
+      box-shadow: 0 0 0 3.5px rgba(255, 107, 74, 0.45);
+      background: #fff0eb;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Authentic Comic Book Page */
+    .comic-page {
+      background: var(--paper);
+      padding: 12px;
+      border: 1.5px solid #d5d0c7;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.09);
+      margin-bottom: 18px;
+    }
+    .page-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Individual Comic Panel */
+    .panel {
+      position: relative;
+      border: 2.5px solid var(--ink);
+      background: #f5f2ec;
+      overflow: hidden;
+      line-height: 0;
+    }
+    .panel.wide {
+      grid-column: 1 / -1;
+      aspect-ratio: 16 / 9.2;
+    }
+    .panel.tall {
+      grid-row: span 2;
+      min-height: 360px;
+    }
+    .panel.small {
+      aspect-ratio: 4 / 3.1;
+    }
+    .panel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+    .panel.active-cut {
+      box-shadow: inset 0 0 0 3px #f5b700;
+    }
+
+    /* Comic Title Box & Character Info Tags (just like reference sample) */
+    .comic-title-box {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 4;
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      padding: 5px 12px;
+      font-weight: 900;
+      font-size: clamp(0.82rem, 2.2vw, 1rem);
+      line-height: 1.25;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.16);
+    }
+    .char-tag {
+      position: absolute;
+      z-index: 4;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.8px solid var(--ink);
+      padding: 4px 8px;
+      font-size: clamp(0.68rem, 1.7vw, 0.78rem);
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    /* In-Panel Comic Speech Bubbles */
+    .comic-bubble {
+      position: absolute;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid var(--ink);
+      border-radius: 26px;
+      padding: 8px 13px;
+      max-width: 56%;
+      text-align: center;
+      font-size: clamp(0.75rem, 1.9vw, 0.9rem);
+      font-weight: 700;
+      line-height: 1.42;
+      color: var(--ink);
+      word-break: keep-all;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .comic-bubble:hover {
+      transform: scale(1.03);
+      border-color: var(--accent);
+    }
+    .comic-bubble.speaking {
+      border-color: var(--accent);
+      background: #fff8e6;
+      box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.45), 0 4px 14px rgba(0, 0, 0, 0.18);
+      transform: scale(1.04);
+    }
+    .comic-bubble .b-sound {
+      display: inline-block;
+      font-size: 0.74rem;
+      margin-left: 3px;
+      opacity: 0.65;
+    }
+    .comic-bubble.speaking .b-sound { opacity: 1; color: var(--accent); }
+
+    /* Speech Bubble Tails */
+    .comic-bubble.tail-bl::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      left: 24px;
+      width: 14px;
+      height: 14px;
+      background: inherit;
+      border-right: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      transform: rotate(45deg);
+    }
+    .comic-bubble.tail-br::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      right: 24px;
+      width: 14px;
+      height: 14px;
+      background: inherit;
+      border-right: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      transform: rotate(45deg);
+    }
+    .comic-bubble.tail-tl::after {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 24px;
+      width: 14px;
+      height: 14px;
+      background: inherit;
+      border-left: 2px solid var(--ink);
+      border-top: 2px solid var(--ink);
+      transform: rotate(45deg);
+    }
+
+    .page-footer-num {
+      text-align: right;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #7c766e;
+      margin-top: 7px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Mobile refinement */
+    @media (max-width: 540px) {
+      .comic-page { padding: 8px; }
+      .page-grid { gap: 7px; }
+      .panel.tall { min-height: 250px; }
+      .comic-bubble { padding: 6px 9px; border-radius: 18px; max-width: 78%; }
+    }
+
+    /* Hanja 4-Character & Quiz Cards (clean editorial comic style) */
+    .section-card {
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      padding: 20px 18px;
+      box-shadow: 5px 5px 0 rgba(30, 29, 27, 0.14);
+      margin-bottom: 18px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 1.28rem;
+      margin: 0;
+    }
+    .hanja-all-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .hanja-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 600px) { .hanja-grid { grid-template-columns: repeat(4, 1fr); } }
+    .hanja-tile {
+      border: 2px solid var(--ink);
+      padding: 14px 10px;
+      text-align: center;
+      background: #faf8f4;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .hanja-tile:hover { transform: translateY(-2px); }
+    .hanja-tile.speaking {
+      background: #fff8e6;
+      box-shadow: 0 0 0 3.5px rgba(255, 107, 74, 0.45);
+    }
+    .hanja-char { font-size: 2.5rem; font-weight: 900; line-height: 1.15; margin-bottom: 6px; }
+    .hanja-reading {
+      display: inline-block;
+      background: var(--ink);
+      color: #fff;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.86rem;
+      padding: 2px 10px;
+      border-radius: 4px;
+      margin-bottom: 7px;
+    }
+    .hanja-desc { margin: 0; font-size: 0.83rem; color: #4a4540; word-break: keep-all; }
+    .hanja-sound-badge { display: block; margin-top: 7px; font-size: 0.76rem; font-weight: 700; color: #666; }
+
+    .quiz-question {
+      font-size: 1.02rem;
+      font-weight: 800;
+      background: #f5f2ec;
+      border-left: 4px solid var(--ink);
+      padding: 12px 14px;
+      margin: 12px 0;
+      word-break: keep-all;
+    }
+    .quiz-options { display: flex; flex-direction: column; gap: 9px; }
+    .quiz-opt {
+      text-align: left;
+      background: #fff;
+      border: 2px solid #c9c3b8;
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      word-break: keep-all;
+    }
+    .quiz-opt:hover { border-color: var(--ink); background: #faf8f4; }
+    .quiz-opt.correct { background: #e6f7ec; border-color: #2f7d4c; color: #1d5733; }
+    .quiz-opt.wrong { background: #ffece8; border-color: #e0523c; color: #9e2a19; }
+    .quiz-feedback { margin-top: 12px; padding: 13px; display: none; font-weight: 600; word-break: keep-all; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: #eef7f0; border: 2px solid #2f7d4c; }
+    .quiz-feedback.retry { background: #fff4e6; border: 2px solid #f5b700; }
+
+    .footer-card {
+      text-align: center;
+      background: var(--ink);
+      color: #fff;
+      padding: 22px 18px;
+    }
+    .footer-card .next-ep { font-family: 'Jua', sans-serif; font-size: 1.15rem; color: #ffe46b; margin-bottom: 6px; }
+    .footer-card p { margin: 0 0 14px; font-size: 0.88rem; color: #d6cec7; }
+    .top-btn {
+      background: #fff;
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="topbar-inner">
+      <div class="topbar-title">제4화 <span>이심전심(以心傳心)</span></div>
+      <button class="play-all-btn" id="playAllBtn" onclick="togglePlayAll()">▶ 전체 자동 읽기</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Compact Intro Strip -->
+    <section class="intro-strip" id="heroSection">
+      <div class="intro-left">
+        <span class="ep-badge">6급 한자 성어 04</span>
+        <div>
+          <h1 class="intro-title">이심전심 (以心傳心)</h1>
+          <div class="intro-meaning">💡 뜻: 마음에서 마음으로 뜻을 전함 · 말풍선을 누르면 소리가 나와요!</div>
+        </div>
+      </div>
+      <button class="intro-voice-btn" id="bubble-0" onclick="startFromBeginning()">🔊 “6급 한자 성어 · 이 심 전 심”</button>
+    </section>
+
+    <!-- PAGE 1: 4-Panel Comic Page Layout -->
+    <section class="comic-page" aria-label="1페이지">
+      <div class="page-grid">
+        <!-- Cut 1: Top Wide Panel -->
+        <div class="panel wide" id="cut-1">
+          <img src="images/cut01.jpg" alt="1컷" />
+          <div class="comic-title-box">제4화: 이심전심(以心傳心)</div>
+          <div class="char-tag" style="top: 10px; right: 10px;">할아버지: 다정한 한자 박사<br />민수: 호기심 초등학생</div>
+          <div class="comic-bubble tail-bl" id="bubble-1" onclick="playSingle(1)" style="bottom: 12px; left: 14px; max-width: 52%;">
+            민수야, 학교 다녀왔니?<br />마침 네가 좋아할 만한 걸 준비해 뒀단다.<span class="b-sound">🔊</span>
+          </div>
+        </div>
+
+        <!-- Cut 2: Left Tall Panel -->
+        <div class="panel tall" id="cut-2">
+          <img src="images/cut02.jpg" alt="2컷" />
+          <div class="comic-bubble tail-br" id="bubble-2" onclick="playSingle(2)" style="top: 12px; left: 10px; max-width: 82%;">
+            어떻게 제가 오늘 따뜻한 핫초코 마시고 싶은 걸 딱 아셨어요?<br />말씀도 안 드렸는데!<span class="b-sound">🔊</span>
+          </div>
+        </div>
+
+        <!-- Cut 3: Right Top Panel -->
+        <div class="panel small" id="cut-3">
+          <img src="images/cut03.jpg" alt="3컷" />
+          <div class="comic-bubble tail-bl" id="bubble-3" onclick="playSingle(3)" style="top: 10px; right: 10px; max-width: 84%;">
+            말하지 않아도 표정만 보면 다 알지.<br />이렇게 마음이 통하는 걸 성어로 ‘이심전심(以心傳心)’이라고 한단다.<span class="b-sound">🔊</span>
+          </div>
+        </div>
+
+        <!-- Cut 4: Right Bottom Panel -->
+        <div class="panel small" id="cut-4">
+          <img src="images/cut04.jpg" alt="4컷" />
+          <div class="comic-bubble tail-br" id="bubble-4" onclick="playSingle(4)" style="top: 10px; left: 10px; max-width: 82%;">
+            이심전심이요? 따뜻한 컵처럼 마음이 그대로 전해진다는 뜻인가요?<span class="b-sound">🔊</span>
+          </div>
+        </div>
+      </div>
+      <div class="page-footer-num">PAGE 1 / 2 · 말풍선을 클릭하면 음성이 재생됩니다</div>
+    </section>
+
+    <!-- PAGE 2: 4-Panel Comic Page Layout -->
+    <section class="comic-page" aria-label="2페이지">
+      <div class="page-grid">
+        <!-- Cut 5: Top Wide Panel (2 bubbles) -->
+        <div class="panel wide" id="cut-5">
+          <img src="images/cut05.jpg" alt="5컷" />
+          <div class="comic-bubble tail-bl" id="bubble-5" onclick="playSingle(5)" style="top: 10px; left: 12px; max-width: 48%;">
+            앞의 ‘이(以)’는 ‘~로써’, ‘심(心)’은 ‘마음’이야.<br />마음으로써 뜻을 전한다는 말이지.<span class="b-sound">🔊</span>
+          </div>
+          <div class="comic-bubble tail-br" id="bubble-6" onclick="playSingle(6)" style="top: 10px; right: 12px; max-width: 42%;">
+            그럼 뒤의 ‘전심’은 마음을 전한다는 뜻이겠네요!<span class="b-sound">🔊</span>
+          </div>
+        </div>
+
+        <!-- Cut 6: Left Tall Panel -->
+        <div class="panel tall" id="cut-6">
+          <img src="images/cut06.jpg" alt="6컷" />
+          <div class="comic-bubble tail-bl" id="bubble-7" onclick="playSingle(7)" style="top: 12px; left: 10px; max-width: 84%;">
+            그럼 축구할 때 말 안 하고 눈빛만 보고 공을 딱 패스해 주는 것도 이심전심이네요!<span class="b-sound">🔊</span>
+          </div>
+        </div>
+
+        <!-- Cut 7: Right Top Panel -->
+        <div class="panel small" id="cut-7">
+          <img src="images/cut07.jpg" alt="7컷" />
+          <div class="comic-bubble tail-br" id="bubble-8" onclick="playSingle(8)" style="top: 10px; right: 10px; max-width: 84%;">
+            정답이야! 평소 서로를 아끼고 잘 살펴볼 때 말 없이도 마음이 통하는 법이란다.<span class="b-sound">🔊</span>
+          </div>
+        </div>
+
+        <!-- Cut 8: Right Bottom Panel (2 bubbles) -->
+        <div class="panel small" id="cut-8">
+          <img src="images/cut08.jpg" alt="8컷" />
+          <div class="comic-bubble tail-bl" id="bubble-9" onclick="playSingle(9)" style="top: 8px; left: 8px; max-width: 56%;">
+            오늘 배운 이심전심, 꼭 기억할게요!<span class="b-sound">🔊</span>
+          </div>
+          <div class="comic-bubble tail-br" id="bubble-10" onclick="playSingle(10)" style="bottom: 8px; right: 8px; max-width: 64%;">
+            다음엔 잘못을 알면 바로 고친다는 멋진 성어를 들려줄게. 모두 안녕!<span class="b-sound">🔊</span>
+          </div>
+        </div>
+      </div>
+      <div class="page-footer-num">PAGE 2 / 2 · 제4화 이심전심(以心傳心) 끝</div>
+    </section>
+
+    <!-- Hanja 4-Character Card -->
+    <section class="section-card" id="hanjaSection">
+      <div class="section-head">
+        <h2 class="section-title">📚 할아버지의 한자 4글자 풀이 카드</h2>
+        <button class="hanja-all-btn" onclick="playHanjaAll()">🔊 4글자 모두 듣기</button>
+      </div>
+      <div class="hanja-grid">
+        <div class="hanja-tile" id="hanja-tile-0" onclick="playHanjaOne(0)">
+          <div class="hanja-char">以</div>
+          <div class="hanja-reading">써 이</div>
+          <p class="hanja-desc">무엇을 수단이나 방법으로 삼아 ‘~로써’라는 뜻을 나타내요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+        <div class="hanja-tile" id="hanja-tile-1" onclick="playHanjaOne(1)">
+          <div class="hanja-char">心</div>
+          <div class="hanja-reading">마음 심</div>
+          <p class="hanja-desc">사람의 심장과 따뜻한 생각·감정을 담은 마음을 뜻해요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+        <div class="hanja-tile" id="hanja-tile-2" onclick="playHanjaOne(2)">
+          <div class="hanja-char">傳</div>
+          <div class="hanja-reading">전할 전</div>
+          <p class="hanja-desc">물건이나 생각, 뜻을 다른 사람에게 건네어 전한다는 뜻이에요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+        <div class="hanja-tile" id="hanja-tile-3" onclick="playHanjaOne(3)">
+          <div class="hanja-char">心</div>
+          <div class="hanja-reading">마음 심</div>
+          <p class="hanja-desc">앞의 ‘심’과 똑같이 상대방의 마음을 뜻하는 글자예요.</p>
+          <span class="hanja-sound-badge">🔊 듣기</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Quiz -->
+    <section class="section-card" id="quizSection">
+      <h2 class="section-title">🎯 마무리 복습 퀴즈</h2>
+      <div class="quiz-question">Q. 다음 중 ‘이심전심(以心傳心)’에 가장 잘 어울리는 상황은 무엇일까요?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz(this, 1)">1. 친구에게 설명서를 열 번이나 읽어 주었는데도 서로 오해가 생겼다.</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, 2)">2. 말로 부탁하지 않았는데도 엄마가 내 마음을 딱 알고 좋아하는 간식을 챙겨 주셨다.</button>
+        <button class="quiz-opt" onclick="checkQuiz(this, 3)">3. 서로 각자 다른 이야기를 하느라 대화가 이어지지 않았다.</button>
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-card">
+      <div class="next-ep">✨ 다음 화 예고: 제5화 지과필개(知過必改)</div>
+      <p>잘못을 알면 반드시 고치는 용기 있는 성어 이야기로 또 만나요!<br />6급 한자 성어 오디오 웹툰 · 만화책 페이지 에디션</p>
+      <button class="top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆ 맨 위로 올라가기</button>
+    </footer>
+  </main>
+
+  <script>
+    const PLAYLIST = [
+      { cutNum: 0, domId: "bubble-0", sectionId: "heroSection", audio: "audio/intro.mp3" },
+      { cutNum: 1, domId: "bubble-1", sectionId: "cut-1", audio: "audio/cut01_01_grandpa.mp3" },
+      { cutNum: 2, domId: "bubble-2", sectionId: "cut-2", audio: "audio/cut02_01_minsu.mp3" },
+      { cutNum: 3, domId: "bubble-3", sectionId: "cut-3", audio: "audio/cut03_01_grandpa.mp3" },
+      { cutNum: 4, domId: "bubble-4", sectionId: "cut-4", audio: "audio/cut04_01_minsu.mp3" },
+      { cutNum: 5, domId: "bubble-5", sectionId: "cut-5", audio: "audio/cut05_01_grandpa.mp3" },
+      { cutNum: 5, domId: "bubble-6", sectionId: "cut-5", audio: "audio/cut05_02_minsu.mp3" },
+      { cutNum: 6, domId: "bubble-7", sectionId: "cut-6", audio: "audio/cut06_01_minsu.mp3" },
+      { cutNum: 7, domId: "bubble-8", sectionId: "cut-7", audio: "audio/cut07_01_grandpa.mp3" },
+      { cutNum: 8, domId: "bubble-9", sectionId: "cut-8", audio: "audio/cut08_01_minsu.mp3" },
+      { cutNum: 8, domId: "bubble-10", sectionId: "cut-8", audio: "audio/cut08_02_grandpa.mp3" },
+      { cutNum: 99, domId: "hanja-tile-0", sectionId: "hanjaSection", audio: "audio/hanja_01.mp3" },
+      { cutNum: 99, domId: "hanja-tile-1", sectionId: "hanjaSection", audio: "audio/hanja_02.mp3" },
+      { cutNum: 99, domId: "hanja-tile-2", sectionId: "hanjaSection", audio: "audio/hanja_03.mp3" },
+      { cutNum: 99, domId: "hanja-tile-3", sectionId: "hanjaSection", audio: "audio/hanja_04.mp3" }
+    ];
+    const HANJA_START_INDEX = 11;
+
+    const player = new Audio();
+    let isPlayingAll = false, queueEndIndex = -1, currentIndex = -1;
+
+    function clearHighlights() {
+      document.querySelectorAll(".speaking").forEach(el => el.classList.remove("speaking"));
+      document.querySelectorAll(".active-cut").forEach(el => el.classList.remove("active-cut"));
+    }
+    function updatePlayAllBtn() {
+      const btn = document.getElementById("playAllBtn");
+      btn.textContent = isPlayingAll ? "⏹ 읽기 멈춤" : "▶ 전체 자동 읽기";
+      btn.classList.toggle("playing", isPlayingAll);
+    }
+    function playAt(index, autoScroll = true) {
+      if (index < 0 || index >= PLAYLIST.length) { stopPlayback(); return; }
+      currentIndex = index;
+      const item = PLAYLIST[index];
+      clearHighlights();
+      const el = document.getElementById(item.domId);
+      const sec = document.getElementById(item.sectionId);
+      if (el) el.classList.add("speaking");
+      if (sec) {
+        sec.classList.add("active-cut");
+        if (autoScroll) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      player.src = item.audio;
+      player.play().catch(() => {});
+      if (index + 1 < PLAYLIST.length) {
+        const pre = new Audio();
+        pre.preload = "auto";
+        pre.src = PLAYLIST[index + 1].audio;
+      }
+    }
+    function stopPlayback() {
+      player.pause();
+      player.currentTime = 0;
+      isPlayingAll = false;
+      queueEndIndex = -1;
+      currentIndex = -1;
+      clearHighlights();
+      updatePlayAllBtn();
+    }
+    function playSingle(i) { isPlayingAll = false; queueEndIndex = i; updatePlayAllBtn(); playAt(i, false); }
+    function playHanjaOne(i) { isPlayingAll = false; queueEndIndex = HANJA_START_INDEX + i; updatePlayAllBtn(); playAt(HANJA_START_INDEX + i, false); }
+    function playHanjaAll() { isPlayingAll = false; queueEndIndex = HANJA_START_INDEX + 3; updatePlayAllBtn(); playAt(HANJA_START_INDEX, true); }
+    function togglePlayAll() { if (isPlayingAll) { stopPlayback(); return; } isPlayingAll = true; queueEndIndex = PLAYLIST.length - 1; updatePlayAllBtn(); playAt(0, true); }
+    function startFromBeginning() { isPlayingAll = true; queueEndIndex = PLAYLIST.length - 1; updatePlayAllBtn(); playAt(0, true); }
+
+    player.addEventListener("ended", () => {
+      if (currentIndex >= 0 && currentIndex < queueEndIndex) {
+        const curCut = PLAYLIST[currentIndex].cutNum;
+        const nextCut = PLAYLIST[currentIndex + 1].cutNum;
+        setTimeout(() => playAt(currentIndex + 1, curCut !== nextCut), curCut === nextCut ? 120 : 240);
+      } else {
+        stopPlayback();
+      }
+    });
+
+    function checkQuiz(btn, choice) {
+      document.querySelectorAll(".quiz-opt").forEach(b => b.classList.remove("correct", "wrong"));
+      const fb = document.getElementById("quizFeedback");
+      fb.classList.add("show");
+      if (choice === 2) {
+        btn.classList.add("correct");
+        fb.className = "quiz-feedback show ok";
+        fb.innerHTML = '🎉 <strong>정답이에요!</strong><br />👴 할아버지: “말하지 않아도 서로의 마음을 딱 알아차린 모습이 바로 이심전심이란다. 오늘도 참 잘 맞혔구나!”';
+        stopPlayback();
+        player.src = "audio/quiz_explain.mp3";
+        player.play().catch(() => {});
+      } else {
+        btn.classList.add("wrong");
+        fb.className = "quiz-feedback show retry";
+        fb.innerHTML = '🤔 아쉬워요! 다시 한 번 골라볼까요?<br />💡 힌트: 말하지 않아도 마음에서 마음으로 뜻이 통하는 따뜻한 순간을 찾아보세요!';
+      }
+    }
+
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      document.getElementById("progressBar").style.width = `${Math.min(100, Math.max(0, (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100))}%`;
+    });
+  </script>
+</body>
+</html>
